@@ -754,6 +754,7 @@ async function _pushCalendar() {
   if (!user) return;
   try {
     await fbDb.collection('publicCalendars').doc(token).set({
+      ownerUid: user.uid, // firestore.rules의 소유자 검사에 필요
       content: generateICS(Store.getTrips(), Store.getTodos()),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
     });

@@ -96,6 +96,9 @@ firebase deploy --only hosting
 # Firebase 배포 (호스팅 + Firestore 규칙)
 firebase deploy --only hosting,firestore:rules
 
+# Firestore 규칙 시험 (Java 21 이상 필요)
+firebase emulators:exec --only firestore --project demo-scheduleflow "node tests/firestore-rules.test.mjs"
+
 # Firebase 배포 (미리보기 채널)
 firebase hosting:channel:deploy preview
 
@@ -112,10 +115,10 @@ cd cloudflare-worker && wrangler deploy
 ```
 users/{uid}/sf-data/todos    → { list: [...], updatedAt }
 users/{uid}/sf-data/trips    → { list: [...], updatedAt }
-publicCalendars/{token}      → { content: "BEGIN:VCALENDAR...", updatedAt }
+publicCalendars/{token}      → { ownerUid, content: "BEGIN:VCALENDAR...", updatedAt }
 ```
 
-`publicCalendars` 컬렉션은 누구나 읽기 가능 (Firestore rules). 쓰기는 인증 필요.
+`publicCalendars`는 token을 아는 경우의 단건 조회(get)만 공개, 목록 조회(list)는 금지. 쓰기·삭제는 `ownerUid` 본인만 가능 (Firestore rules).
 `token`은 `crypto.randomUUID()`로 생성, localStorage `sf_cal_token`에 저장.
 
 ### TODO 항목 스키마

@@ -11,6 +11,22 @@
 
 ---
 
+## 2026-12-27
+
+### 완료 작업
+
+**캘린더 피드 접근 규칙 강화 (배포 완료)**
+- `firestore.rules` — `publicCalendars` 목록 조회 차단, 쓰기·삭제를 `ownerUid` 본인으로 제한
+- `app.js` — `_pushCalendar()`가 `ownerUid` 저장 (`app.js v22→v23`, `CACHE_VER sf-v31→sf-v32`)
+- `tests/firestore-rules.test.mjs` 신설 — 에뮬레이터로 접근 조건 17개 확인
+
+### 다음 할 일
+
+- [ ] 연동 중인 기기에서 캘린더 연동 해제 후 재시작 (기존 토큰 교체), 캘린더 앱 재구독
+- [ ] 기존 피드 전환 완료 후 `firestore.rules`의 `ownerUid` 없는 문서 예외 제거
+
+---
+
 ## 2026-07-20
 
 ### 완료 작업

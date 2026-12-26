@@ -46,6 +46,7 @@
 | F-014 | 문서 탭 노출 | **사이드바에서 숨김, 코드 유지** (`display:none`) | 독립 탭으로 활용도 낮음. 문서 작성은 외부 플랫폼에서 하고 ScheduleFlow에서는 작성 여부만 체크 |
 | F-015 | webcal 캘린더 연동 | **Cloudflare Worker + Firestore `publicCalendars` 컬렉션** | Firebase Functions는 Blaze 플랜(신용카드) 필요. Cloudflare Worker 무료 티어(100K req/일)로 대체. ICS는 앱에서 생성 후 Firestore에 저장, Worker가 서빙 |
 | F-016 | 신청서/보고서 버튼 동작 | **토글 체크 (작성 여부 기록)** | 문서 편집 화면 이동이 아닌 단순 ✅/⬜ 토글. 실제 문서 작성은 외부 플랫폼에서 수행 |
+| F-017 | 캘린더 피드 접근 규칙 | **get만 공개, list 금지, 쓰기는 `ownerUid` 본인만** | `allow read`는 list를 포함해 token 없이 전체 피드 나열이 가능했음. `ownerUid` 없는 기존 피드는 다음 동기화 때 소유자로 전환되며, 전환 완료 후 예외 조건 제거 |
 
 ---
 
