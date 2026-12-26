@@ -150,6 +150,9 @@ publicCalendars/{token}      → { ownerUid, content: "BEGIN:VCALENDAR...", upda
   purpose: string,
   transport: string,
   companions: string,
+  route?: string,       // 정산용 경유지 'A > B > A', 여러 날은 ' / '로 구분
+  settleType?: '' | '과제' | '일반', // ''이면 사업명으로 자동 판정
+  docNo?: string,       // 외근출장보고서 문서번호
   preReport: object | null,   // 출장사전신청서 데이터
   postReport: object | null,  // 외근출장보고서 데이터
   createdAt: string     // ISO string

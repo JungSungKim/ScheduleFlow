@@ -197,8 +197,22 @@ function deleteTrip(id) {
   if (typeof renderDashboard === 'function') renderDashboard();
 }
 
+// 경유지 형식 검사 — 정산 프로그램(settle.py expand_route)과 같은 규칙. 문제없으면 ''
+function tripRouteError(route, startDate, endDate) {
+  if (!route) return '';
+  const days = route.split('/').map(d => d.split('>').map(p => p.trim()).filter(Boolean));
+  if (days.some(d => d.length < 2)) return '출발지와 도착지를 > 로 구분해 입력하세요. 예: 자택 > 모아소프트(대전) > 자택';
+  const n = Math.round((new Date(endDate) - new Date(startDate)) / 86400000) + 1;
+  const dailyRoundTrip = days.length === 1 && days[0][0] === days[0][days[0].length - 1];
+  if (days.length !== n && !dailyRoundTrip) return `일정은 ${n}일인데 경유지는 ${days.length}일치입니다. 날짜 사이를 / 로 구분하세요.`;
+  return '';
+}
+
 function showTripForm(editId, prefillDate) {
   const existing = editId ? Store.getTrips().find(t => t.id === editId) : null;
+  const recentRoutes = [...new Set([...Store.getTrips()]
+    .sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''))
+    .map(t => t.route).filter(Boolean))].slice(0, 20);
   openModal(`
     <div class="modal-header">
       <h2>${existing ? '출장 수정' : '새 출장 등록'}</h2>
@@ -247,12 +261,35 @@ function showTripForm(editId, prefillDate) {
           <input class="form-input" id="trp-companions" value="${esc(existing?.companions||'')}">
         </div>
       </div>
+      <div class="form-group">
+        <label class="form-label" for="trp-route">경유지 (정산용)</label>
+        <input class="form-input" id="trp-route" list="trp-route-list" autocomplete="off" aria-describedby="trp-route-hint"
+          placeholder="자택(경기 김포) > 모아소프트(대전) > 자택(경기 김포)" value="${esc(existing?.route||'')}">
+        <datalist id="trp-route-list">${recentRoutes.map(r => `<option value="${esc(r)}"></option>`).join('')}</datalist>
+        <div id="trp-route-hint" style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">여러 날이면 날짜 사이를 / 로 구분합니다. 매일 같은 왕복이면 한 번만 적습니다.</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="trp-settle">정산 구분</label>
+          <select class="form-select" id="trp-settle">
+            ${[['', '자동 (사업명 기준)'], ['과제', '과제 (건별)'], ['일반', '일반 (월 2회)']].map(([v, l]) =>
+              `<option value="${v}" ${(existing?.settleType||'') === v ? 'selected' : ''}>${l}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="trp-docno">보고서 문서번호</label>
+          <input class="form-input" id="trp-docno" placeholder="외근출장보고-261204-018" value="${esc(existing?.docNo||'')}">
+        </div>
+      </div>
       <div class="form-actions">
         <button type="button" class="btn btn-outline" onclick="closeModal()">취소</button>
         <button type="submit" class="btn btn-primary">${existing ? '수정' : '등록'}</button>
       </div>
     </form>
   `);
+  const routeInput = document.getElementById('trp-route');
+  // 오류 표시가 남아 있으면 submit이 막히므로 무엇이든 고치면 지운다
+  document.getElementById('trip-form').addEventListener('input', () => routeInput.setCustomValidity(''));
   document.getElementById('trip-form').addEventListener('submit', e => {
     e.preventDefault();
     const trips = Store.getTrips();
@@ -268,8 +305,17 @@ function showTripForm(editId, prefillDate) {
       purpose: document.getElementById('trp-purpose').value.trim(),
       transport: document.getElementById('trp-transport').value.trim(),
       companions: document.getElementById('trp-companions').value.trim(),
+      route: routeInput.value.trim(),
+      settleType: document.getElementById('trp-settle').value,
+      docNo: document.getElementById('trp-docno').value.trim(),
     };
     if (!data.title || !data.destination) return;
+    const routeError = tripRouteError(data.route, data.startDate, data.endDate);
+    if (routeError) {
+      routeInput.setCustomValidity(routeError);
+      routeInput.reportValidity();
+      return;
+    }
     let savedId = editId;
     if (existing) {
       const idx = trips.findIndex(x => x.id === editId);
@@ -343,6 +389,9 @@ function showTripDetail(id) {
           ${t.purpose ? `<dt>🎯 목적</dt><dd>${esc(t.purpose)}</dd>` : ''}
           ${t.transport ? `<dt>🚌 교통</dt><dd>${esc(t.transport)}</dd>` : ''}
           ${t.companions ? `<dt>👥 동행</dt><dd>${esc(t.companions)}</dd>` : ''}
+          ${t.route ? `<dt>🧭 경유지</dt><dd>${esc(t.route)}</dd>` : ''}
+          ${t.settleType ? `<dt>💳 정산</dt><dd>${esc(t.settleType)}</dd>` : ''}
+          ${t.docNo ? `<dt>📄 문서번호</dt><dd>${esc(t.docNo)}</dd>` : ''}
         </dl>
       </div>
       <div class="detail-section">

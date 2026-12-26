@@ -20,6 +20,10 @@
 - `app.js` — `_pushCalendar()`가 `ownerUid` 저장 (`app.js v22→v23`, `CACHE_VER sf-v31→sf-v32`)
 - `tests/firestore-rules.test.mjs` 신설 — 에뮬레이터로 접근 조건 17개 확인
 
+**출장 정산용 입력칸 추가 (배포 완료)**
+- `trips.js` — 경유지(`route`), 정산 구분(`settleType`), 보고서 문서번호(`docNo`) 입력·상세 표시, 경유지 형식 검사
+- JSON 내보내기에 자동 포함되어 출장정산 프로그램이 읽음 (`trips.js v11→v12`, `CACHE_VER sf-v32→sf-v33`)
+
 ### 다음 할 일
 
 - [ ] 연동 중인 기기에서 캘린더 연동 해제 후 재시작 (기존 토큰 교체), 캘린더 앱 재구독
